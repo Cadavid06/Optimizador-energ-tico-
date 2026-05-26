@@ -1,0 +1,75 @@
+Optimizador de Consumo Energético 
+
+1. Marco Referencial
+El marco referencial de este proyecto integra los antecedentes investigativos, el contexto normativo y las experiencias previas que justifican y fundamentan el desarrollo del aplicativo web para la optimización del consumo energético residencial en el departamento de Córdoba.
+
+1.1 Antecedentes
+La optimización del consumo energético residencial mediante modelos matemáticos ha sido objeto de estudio creciente en América Latina. En Colombia, el problema adquiere una dimensión particular por el esquema tarifario subsidiado diferenciado por estrato socioeconómico, que establece umbrales de consumo de subsistencia.
+
+Estudio Javeriana (2021): "Programación Óptima de Cargas Eléctricas Flexibles a Nivel Residencial en Tiempos de Covid-19". Propone modelos de optimización para minimizar costos mediante el desplazamiento de cargas flexibles basado en la Resolución CREG 015 de 2018.
+
+Modelo MUMCEL (2024): Publicado en la Revista Tecnológica UTP, presenta un modelo multiusuario para gestionar cargas controlables en hogares inteligentes, señalando que la tarifa plana en Colombia limita la motivación del usuario para gestionar su demanda.
+
+UPME (2006-2019): Estudios de caracterización del consumo final y el "Primer Balance de Energía Útil" que proporcionan los datos base sobre el consumo específico por electrodoméstico en el país.
+
+Consumo de Subsistencia: Investigaciones en la Revista Entre Ciencia e Ingeniería determinaron que el consumo promedio en estratos 1, 2 y 3 suele rondar los 186,8 kWh/mes, superando frecuentemente los límites subsidiados.
+
+1.2 Contexto normativo y regulatorio
+El sistema se rige por la Ley 142 y 143 de 1994. La Comisión de Regulación de Energía y Gas (CREG) define las metodologías tarifarias:
+
+Costo Unitario (CU): Suma de generación, transmisión, pérdidas, distribución y comercialización (Resolución CREG 119 de 2007).
+
+Umbrales de Subsidio: Para el operador Afinia (Caribemar) en Córdoba, el umbral para estrato 2 es de 173 kWh/mes.
+
+Porcentajes de Subsidio: Estrato 1 (hasta 60%), Estrato 2 (hasta 50%) y Estrato 3 (hasta 15%), aplicables solo dentro del umbral de subsistencia.
+
+1.3 Contexto del problema en Córdoba
+Las altas temperaturas en Córdoba exigen el uso intensivo de ventiladores y aires acondicionados. La falta de herramientas que traduzcan la tarifa en recomendaciones concretas impide que las familias optimicen su consumo para mantenerse dentro del rango subsidiado.
+
+2. Marco Teórico
+2.1 Programación Lineal y Método Simplex
+La programación lineal (PL) optimiza una función objetivo lineal sujeta a restricciones lineales.
+
+El Método Simplex, desarrollado por George Dantzig en 1947, permite resolver estos problemas navegando por los vértices del poliedro de soluciones factibles. El proyecto utiliza el solver HiGHS (vía scipy.optimize.linprog en Python), que aplica el Simplex revisado con factorización LU para asegurar eficiencia numérica.
+
+2.2 Eficiencia Energética Residencial
+Se distingue entre:
+Cargas Fijas: Equipos de operación continua (nevera).
+Cargas Flexibles: Equipos cuyo uso puede redistribuirse en el tiempo (lavadoras, ventiladores, televisores). El modelo actúa sobre estas últimas para optimizar sin perder confort.
+
+2.3 Arquitectura de Software de N Capas
+El sistema se divide en:
+Capa de Presentación (Frontend): React y Next.js para la interfaz de usuario.
+Capa de Lógica de Negocio (Backend): Python y Flask para el modelado matemático y ejecución del solver.
+Capa de Datos: PostgreSQL para persistencia de perfiles, catálogos y sesiones.
+
+2.4 Reconocimiento Óptico de Caracteres (OCR)
+Se implementa mediante modelos de visión artificial de aprendizaje profundo utilizando la librería EasyOCR (basada en PyTorch). Esto permite extraer automáticamente el consumo y el costo unitario desde fotos de las facturas físicas directamente en el servidor. Al procesar las imágenes de forma local y nativa, se garantiza la privacidad de los datos del usuario, se elimina la dependencia de APIs externas de pago y se superan las limitaciones del OCR tradicional.
+
+3. Marco Conceptual
+3.1 Sistema Eléctrico Colombiano
+Costo Unitario (CU): Precio base en $/kWh antes de subsidios.
+Subsidio tarifario: Descuento estatal para estratos bajos.
+Umbral de subsidio (L): Tope de kWh mensuales con descuento (ej. 173 kWh).
+Período de facturación: Generalmente 30 días entre lecturas.
+
+3.2 Modelo Matemático
+Variable de decisión (xi): Horas de uso diario del electrodoméstico i.
+Función objetivo: Minimización del costo total mensual.
+Variable de excedente (e): Captura los kWh que superan el umbral L para penalizarlos con tarifa plena en el modelo lineal.
+Restricción de confort mínimo: Límite inferior de horas de uso que el usuario no está dispuesto a sacrificar.
+
+3.3 Desarrollo de Software
+API REST: Interfaz de comunicación entre el frontend y el backend.
+Catálogo de electrodomésticos: Base de datos con potencias estándar (W) basadas en datos de la UPME.
+Sesión de optimización: Registro persistente de una ejecución del modelo.
+Potencia eléctrica nominal: Valor en vatios (W) que determina el consumo según el tiempo de uso.
+
+Referencias Bibliográficas
+Montaña Salas & Correa Flórez (2021). Programación óptima de cargas flexibles. INGE CUC.
+Revista TecnoLógicas (2024). Modelo MUMCEL para hogares inteligentes.
+UPME (2006/2019). Balances de energía útil y determinación de consumo residencial.
+Ley 142/143 de 1994. Marco legal de servicios públicos en Colombia.
+Resoluciones CREG (114/96, 119/07). Normativa tarifaria y de subsidios.
+George Dantzig (1947). Fundamentos del Algoritmo Simplex.
+
